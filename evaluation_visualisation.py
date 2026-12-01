@@ -185,113 +185,89 @@ for collection, stats in collection_stats.items():
     print(f"  F1 score:  {f1:.3f}")
     print(f"  Support:   {support}\n")
 
-# Visualise collection-level performance
 
-# ÖAW colour palette
-OEAW_BLUE = "#0047BB"
+
+# Visualise good and bad matches per question
+
+OEAW_GREEN = "#4A8B55"
 DARK_GREY = "#333333"
-MID_GREY = "#999999"
 GRID_GREY = "#E5E5E5"
+BAD_RED = "#C94C4C"
 
+question_labels = []
+good_ratios = []
+bad_ratios = []
 
-# Sort collections by F1 score
-sorted_indices = np.argsort(f1_scores)
+for i, result in enumerate(results):
 
-collection_names = [
-    collection_names[i] for i in sorted_indices
-]
+    expected = result["expected"]
+    retrieved = result["matched"]
 
-f1_scores = [
-    f1_scores[i] for i in sorted_indices
-]
+    good = len(expected & retrieved)
+    bad = len(retrieved - expected)
+    total = good + bad
 
-supports = [
-    supports[i] for i in sorted_indices
-]
+    # Convert ratios to percentages
+    good_ratio = (good / total * 100) if total else 0
+    bad_ratio = (bad / total * 100) if total else 0
 
-
-# Create horizontal bar chart
-fig, ax = plt.subplots(
-    figsize=(12, max(6, len(collection_names) * 0.4))
-)
-
-y = np.arange(len(collection_names))
-
-bars = ax.barh(
-    y,
-    f1_scores,
-    color=OEAW_BLUE,
-    edgecolor=DARK_GREY,
-    linewidth=0.5
-)
-
-
-# Collection names on the y-axis
-ax.set_yticks(y)
-ax.set_yticklabels(collection_names)
-
-
-# Add F1 score and support labels
-for bar, f1, support in zip(
-    bars,
-    f1_scores,
-    supports
-):
-
-    ax.text(
-        min(f1 + 0.015, 1.02),
-        bar.get_y() + bar.get_height() / 2,
-        f"{f1:.2f} (n={support})",
-        va="center",
-        fontsize=9,
-        color=DARK_GREY
+    question_labels.append(
+        questions[i]["question"]
     )
+    good_ratios.append(good_ratio)
+    bad_ratios.append(bad_ratio)
 
 
-# Chart formatting
-ax.set_xlim(0, 1.18)
-
-ax.set_xlabel(
-    "F1 score",
-    color=DARK_GREY
+# Create stacked horizontal bar chart
+fig, ax = plt.subplots(
+    figsize=(12, max(6, len(question_labels) * 0.6))
 )
 
-ax.set_ylabel(
-    "Collections",
-    color=DARK_GREY
+y = np.arange(len(question_labels))
+
+ax.barh(
+    y,
+    good_ratios,
+    color=OEAW_GREEN,
+    label="Good matches"
 )
 
-ax.set_title(
-    "Retrieval Performance per Collection",
-    color=DARK_GREY,
-    fontsize=15,
-    pad=15
+ax.barh(
+    y,
+    bad_ratios,
+    left=good_ratios,
+    color=BAD_RED,
+    label="Bad matches"
 )
+
+ax.set_yticks(y)
+ax.set_yticklabels(question_labels)
+
+ax.set_xlim(0, 100)
+ax.set_xlabel("Percentage of retrieved collections (%)")
+ax.set_ylabel("Questions")
+ax.set_title("Good and Bad Matches per Question")
+
+ax.set_xticks(np.arange(0, 101, 10))
+ax.set_xticklabels([f"{i}" for i in range(0, 101, 10)])
 
 ax.grid(
     axis="x",
     linestyle="--",
-    color=GRID_GREY,
-    alpha=0.8
+    color=GRID_GREY
 )
 
 ax.set_axisbelow(True)
 
 ax.spines["top"].set_visible(False)
 ax.spines["right"].set_visible(False)
-ax.spines["left"].set_color(MID_GREY)
-ax.spines["bottom"].set_color(MID_GREY)
 
-ax.tick_params(
-    colors=DARK_GREY
-)
+ax.legend(loc="lower right")
 
 plt.tight_layout()
 
-
-# Save chart
 plt.savefig(
-    "collection_performance.png",
+    "question_match_ratios.png",
     dpi=300,
     bbox_inches="tight",
     facecolor="white"
@@ -299,7 +275,4 @@ plt.savefig(
 
 plt.close()
 
-print(
-    "\nCollection performance chart saved as "
-    "'collection_performance.png'"
-)
+print("Question match ratio chart saved.")
