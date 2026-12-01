@@ -113,7 +113,7 @@ foreach ($unique as $k => $v) {
         $v = array_slice($v, 0, 10);
     }
     foreach ($v as $n => $i) {
-        file_put_contents($basePath . '__' . str_replace(' ', '', $k) . '_' . $n . '.txt', $i);
+        file_put_contents($basePath . '__' . str_replace(' ', '', $k) . '_' . $n . '.txt', "$k $i");
     }
 }
 
