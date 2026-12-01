@@ -94,4 +94,4 @@ Run the evaluation with visualisation:
 uv run python evaluation_visualisation.py <prefix> questions.json
 ```
 
-The visualisation script calculates precision, recall and F1 scores for each collection and generates `collection_performance.png`, showing performance across collections.
+The visualisation script generates `question_match_ratios.png`, a stacked horizontal bar chart showing the percentage of good matches (retrieved collections that are expected) and bad matches (retrieved collections that are not expected) for each question.
